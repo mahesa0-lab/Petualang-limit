@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petualangan Menjelajahi Dunia Limit Matematika</title>
+<style>
+:root{--ink:#1d2b3a;--paper:#fff8e7;--g:#2e9e5b;--m:#7a6bd6;--v:#e8833a;--sky:#bfe8ff;--bad:#d64545}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(#8fd3ff,#d9f3ff 45%,#9be08a 45%,#4aa86a);background-attachment:fixed;padding:12px}
+#app{max-width:760px;margin:0 auto}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);padding:18px;margin:10px 0}
+h1,h2,h3{margin:.2em 0;line-height:1.15}
+h1{font-size:clamp(1.7rem,6vw,2.6rem)}
+.center{text-align:center}
+.btn{font:inherit;font-weight:700;font-size:1.05rem;border:3px solid var(--ink);background:#ffd24a;color:var(--ink);border-radius:14px;padding:12px 20px;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:focus-visible,.opt:focus-visible{outline:4px solid #2b6cff;outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.hero{font-size:5rem;animation:bob 2s ease-in-out infinite;display:inline-block}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700}
+.hud span{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px}
+.bar{height:16px;background:#fff;border:2px solid var(--ink);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd24a,#e8833a);width:0;transition:width .5s}
+.map{position:relative;display:flex;justify-content:space-around;align-items:flex-end;padding:20px 4px 10px;gap:6px}
+.map:before{content:"";position:absolute;left:12%;right:12%;bottom:46px;border-top:6px dashed #a77a4a}
+.node{position:relative;text-align:center;flex:1;font-size:.85rem;font-weight:700}
+.node .ic{font-size:2.6rem;display:block;width:76px;height:76px;line-height:70px;margin:0 auto 4px;border:3px solid var(--ink);border-radius:50%;background:#fff}
+.node.done .ic{background:#9be08a}.node.lock .ic{filter:grayscale(1);opacity:.6}
+.node.now .ic{animation:pulse 1.2s infinite;background:#ffe27a}
+.me{position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-size:2rem;animation:bob 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.formula{background:#fff;border-left:6px solid var(--m);border-radius:8px;padding:8px 12px;margin:6px 0;font-family:Consolas,monospace;font-size:1rem;overflow-x:auto}
+.ex{background:#eef9e9;border:2px dashed var(--g);border-radius:12px;padding:10px 12px;margin-top:10px}
+.q{font-size:1.25rem;font-weight:700;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px;margin:10px 0;font-family:Consolas,monospace;overflow-x:auto}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;font-size:1.05rem;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:12px;cursor:pointer;display:flex;gap:10px;align-items:center;transition:transform .1s,background .2s}
+.opt:hover:not(:disabled){background:#fff1b8;transform:translateX(4px)}
+.opt b{background:var(--ink);color:#fff;border-radius:8px;min-width:30px;height:30px;display:grid;place-items:center}
+.opt.ok{background:#9be08a;animation:pop .4s}.opt.no{background:#ffb3b3;animation:shake .4s}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.fb{margin-top:12px;padding:12px;border-radius:12px;border:2px solid var(--ink);font-size:1rem}
+.fb.ok{background:#d8f6cf}.fb.no{background:#ffe0e0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stats div{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px}
+.stats b{display:block;font-size:1.7rem}
+.fly{animation:fly 3s linear infinite;display:inline-block}
+@keyframes fly{50%{transform:translateY(-8px) rotate(8deg)}}
+.inp{font:inherit;width:100%;padding:12px;margin:6px 0;border:3px solid var(--ink);border-radius:12px;background:#fff;font-size:1.05rem}
+.inp:focus{outline:4px solid #2b6cff}
+.err{color:var(--bad);font-weight:700;min-height:1.4em}
+.scene{position:relative;height:130px;border:3px solid var(--ink);border-radius:14px;overflow:hidden;margin:0 0 10px;background:var(--sk,#bfe8ff)}
+.scene.big{height:190px}
+.scene .gr{position:absolute;left:0;right:0;bottom:0;height:34px;background:var(--gr,#4aa86a);border-top:3px solid var(--ink)}
+.scene .strip,.scene .cl{position:absolute;left:0;width:200%;display:flex;animation:scroll 8s linear infinite}
+.scene .strip{bottom:30px;font-size:2.4rem}
+.scene .cl{top:8px;font-size:2rem;opacity:.85;animation-duration:22s}
+.scene .strip>div,.scene .cl>div{width:50%;display:flex;justify-content:space-around}
+.scene.big .strip{animation-duration:5s}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.scene .hr{position:absolute;bottom:26px;left:22%;font-size:2.8rem;animation:step .5s infinite;z-index:2}
+@keyframes step{50%{transform:translateY(-8px) rotate(-6deg)}}
+@keyframes jump{50%{transform:translateY(-55px) scale(1.2)}}
+.scene.stop .strip,.scene.stop .cl{animation-play-state:paused}
+.scene.stop .hr{animation:none}
+.scene.jump .hr{animation:jump .6s}
+.scene.hit .hr{animation:shake .5s}
+#mute{position:fixed;right:12px;bottom:12px;padding:8px 12px;z-index:9}
+.trk{position:relative;height:170px;border:3px solid var(--ink);border-radius:14px;overflow:hidden;margin:6px 0 10px;background:var(--sk);transition:filter .3s}
+.trk.storm{filter:brightness(.55) saturate(.8)}
+.trk .gr{position:absolute;left:0;right:0;bottom:0;height:36px;background:var(--gr);border-top:3px solid var(--ink)}
+.trk .strip,.trk .cl{position:absolute;left:0;width:200%;display:flex;animation:scroll 5s linear infinite;animation-play-state:paused}
+.trk .strip{bottom:34px;font-size:2.2rem;opacity:.8}
+.trk .cl{top:8px;font-size:2rem;animation-duration:20s;animation-play-state:running}
+.trk.walking .strip{animation-play-state:running}
+.trk .strip>div,.trk .cl>div{width:50%;display:flex;justify-content:space-around}
+.trk .hr{position:absolute;bottom:30px;font-size:2.8rem;transition:left 1.4s linear;z-index:2}
+.trk.walking .hr{animation:step .26s infinite}
+.trk .mk{position:absolute;bottom:34px;font-size:1.5rem;z-index:1}
+.trk .flag{position:absolute;right:4%;bottom:34px;font-size:2.6rem;z-index:1}
+.trk.fin .flag{animation:pop .6s infinite}
+.hr.zap{animation:shake .4s 3;filter:drop-shadow(0 0 8px #ffe14a)}
+.bolt{position:absolute;top:0;width:46px;height:120px;z-index:3;animation:strike .7s forwards}
+@keyframes strike{0%{opacity:0;transform:translateY(-100%)}25%{opacity:1;transform:translateY(0)}50%{opacity:.2}70%{opacity:1}100%{opacity:0}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20}
+#flash.on{animation:fl .7s}
+@keyframes fl{0%,30%{opacity:.9}100%{opacity:0}}
+.stp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:.8rem}
+.stp button{font:inherit;cursor:pointer;padding:3px 8px;border:2px solid var(--ink);border-radius:99px;background:#fff;opacity:.6}
+.stp .on{background:#ffd24a;opacity:1;font-weight:700}.stp .dn{background:#9be08a;opacity:1}
+.rb{font:inherit;border:2px solid var(--ink);background:#fff;border-radius:10px;padding:8px 10px;margin:3px;cursor:pointer}
+.rb.sel{background:#ffd24a;font-weight:700}
+.card li{margin:6px 0}
+.scene .strip{display:none}
+.trk .gr{background-image:repeating-linear-gradient(90deg,transparent 0 40px,rgba(0,0,0,.18) 40px 46px);background-size:92px 100%}
+.trk.walking .gr{animation:gnd .5s linear infinite}
+@keyframes gnd{to{background-position:-92px 0}}
+.stp button:hover{background:#fff1b8;opacity:1}
+.stp button:focus-visible{outline:3px solid #2b6cff}
+#toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:30;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:480px){.node .ic{width:60px;height:60px;line-height:56px;font-size:2rem}.card{padding:14px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="flash"></div>
+<button id="mute" class="btn" aria-label="Suara">🔊</button>
+<script>
+const W=[
+{id:0,name:"Hutan Aljabar",ic:"🌲",title:"Dunia 1: Hutan Aljabar",
+ obj:["Menentukan nilai limit fungsi aljabar dengan substitusi langsung.","Menyelesaikan limit bentuk 0/0 dengan pemfaktoran.","Menyelesaikan limit bentuk akar dengan perkalian sekawan."],sum:"Limit adalah nilai yang didekati fungsi ketika x mendekati suatu titik. Mulailah dengan substitusi langsung. Jika hasilnya 0/0 (bentuk tak tentu), sederhanakan dulu dengan pemfaktoran atau perkalian sekawan, lalu substitusi lagi.",
+ f:["Substitusi: lim x→a f(x) = f(a), jika f(a) terdefinisi","Pemfaktoran: x² − a² = (x − a)(x + a)","Sekawan akar: (√A − √B)(√A + √B) = A − B"],
+ ex:"Hitung lim x→5 (x² − 25)/(x − 5).<br>Substitusi memberi 0/0. Faktorkan: (x−5)(x+5)/(x−5) = x + 5. Substitusi x = 5, hasilnya <b>10</b>.",
+ qs:[
+ {q:"lim x→3 (2x² − 5x + 1) = ...",o:["4","6","10","0"],a:0,e:"Substitusi langsung x = 3: 2(9) − 15 + 1 = 18 − 15 + 1 = 4."},
+ {q:"lim x→2 (x² − 4)/(x − 2) = ...",o:["0","2","4","Tidak ada"],a:2,e:"Substitusi memberi 0/0. Faktorkan x² − 4 = (x−2)(x+2), coret (x−2), sisa x + 2. Untuk x = 2 hasilnya 4."},
+ {q:"lim x→3 (x² − 9)/(x² − 5x + 6) = ...",o:["0","6","3","1"],a:1,e:"Faktorkan: (x−3)(x+3) / ((x−2)(x−3)) = (x+3)/(x−2). Untuk x = 3: 6/1 = 6."},
+ {q:"lim x→1 (x² + x − 2)/(x² − 1) = ...",o:["1","2","3","3/2"],a:3,e:"x² + x − 2 = (x+2)(x−1) dan x² − 1 = (x−1)(x+1). Setelah dicoret: (x+2)/(x+1). Untuk x = 1: 3/2."},
+ {q:"lim x→0 (√(x + 4) − 2)/x = ...",o:["1/4","1/2","0","1"],a:0,e:"Kalikan sekawan (√(x+4)+2): pembilang menjadi (x+4) − 4 = x. Sisa 1/(√(x+4)+2). Untuk x = 0: 1/(2+2) = 1/4."}]},
+{id:1,name:"Gunung Tak Hingga",ic:"⛰️",title:"Dunia 2: Gunung Tak Hingga",
+ obj:["Menentukan limit fungsi pecahan di tak hingga dengan membandingkan pangkat tertinggi.","Menjelaskan kapan hasil limit bernilai 0, bilangan tertentu, atau ∞.","Menyelesaikan limit selisih bentuk akar di tak hingga."],sum:"Pada limit x → ∞, bandingkan pangkat tertinggi pembilang dan penyebut. Bagi setiap suku dengan x pangkat tertinggi, karena 1/x, 1/x² dan sejenisnya menuju 0. Untuk bentuk akar selisih (∞ − ∞), gunakan perkalian sekawan.",
+ f:["Pangkat pembilang = penyebut → hasil = perbandingan koefisien","Pangkat pembilang < penyebut → hasil = 0","Pangkat pembilang > penyebut → hasil = ∞ (atau −∞)","√(ax²+bx+c) − √(ax²+px+q) → (b − p)/(2√a)"],
+ ex:"Hitung lim x→∞ (6x² + 1)/(2x² − 3).<br>Pangkat tertinggi sama (x²). Hasilnya perbandingan koefisien: 6/2 = <b>3</b>.",
+ qs:[
+ {q:"lim x→∞ (3x² + 2x)/(x² − 5) = ...",o:["0","3","∞","2"],a:1,e:"Pangkat tertinggi sama (x²), jadi hasilnya perbandingan koefisien 3/1 = 3."},
+ {q:"lim x→∞ (4x + 1)/(x² + 3) = ...",o:["4","1/3","∞","0"],a:3,e:"Pangkat pembilang (1) lebih kecil dari penyebut (2), sehingga hasilnya 0."},
+ {q:"lim x→∞ (2x³ + x)/(x² + 1) = ...",o:["2","0","∞","1/2"],a:2,e:"Pangkat pembilang (3) lebih besar dari penyebut (2), sehingga nilainya membesar tanpa batas: ∞."},
+ {q:"lim x→∞ (√(x² + 6x) − x) = ...",o:["6","3","0","∞"],a:1,e:"Kalikan sekawan: 6x/(√(x²+6x) + x). Bagi dengan x: 6/(√(1+6/x) + 1) → 6/2 = 3."},
+ {q:"lim x→∞ √(9x² + 1)/(2x − 1) = ...",o:["3/2","9/2","3","2/3"],a:0,e:"Untuk x besar, √(9x²+1) ≈ 3x. Maka 3x/(2x) = 3/2."}]},
+{id:2,name:"Lembah Trigonometri",ic:"🌋",title:"Dunia 3: Lembah Trigonometri",
+ obj:["Menggunakan limit istimewa sinus dan tangen di x → 0.","Menggunakan identitas 1 − cos 2x = 2 sin² x pada limit.","Menyelesaikan limit trigonometri dengan permisalan x → a."],sum:"Limit trigonometri bertumpu pada limit istimewa di x → 0. Ubah bentuk soal agar sama dengan rumus ini, misalnya dengan identitas 1 − cos 2x = 2 sin² x. Untuk x mendekati a bukan 0, gunakan permisalan t = x − a.",
+ f:["lim x→0 sin(ax)/(bx) = a/b","lim x→0 tan(ax)/(bx) = a/b","lim x→0 (1 − cos x)/x² = 1/2","Identitas: 1 − cos 2x = 2 sin² x"],
+ ex:"Hitung lim x→0 sin 7x / 2x.<br>Gunakan sin(ax)/(bx) → a/b. Hasilnya <b>7/2</b>.",
+ qs:[
+ {q:"lim x→0 (sin 3x)/x = ...",o:["1","0","3","1/3"],a:2,e:"Gunakan rumus sin(ax)/(bx) → a/b dengan a = 3 dan b = 1. Hasilnya 3."},
+ {q:"lim x→0 (tan 2x)/(sin 4x) = ...",o:["2","1/2","4","1/4"],a:1,e:"tan 2x ≈ 2x dan sin 4x ≈ 4x, jadi hasilnya 2/4 = 1/2."},
+ {q:"lim x→0 (1 − cos 2x)/x² = ...",o:["1/2","1","4","2"],a:3,e:"1 − cos 2x = 2 sin² x. Maka 2 sin² x / x² = 2 (sin x/x)² → 2 · 1 = 2."},
+ {q:"lim x→0 (sin 5x)/(sin 2x) = ...",o:["2/5","5/2","10","1"],a:1,e:"sin 5x ≈ 5x dan sin 2x ≈ 2x, jadi hasilnya 5/2."},
+ {q:"lim x→2 sin(x − 2)/(x² − 4) = ...",o:["1/4","0","1","1/2"],a:0,e:"x² − 4 = (x−2)(x+2). Maka [sin(x−2)/(x−2)] · 1/(x+2) → 1 · 1/4 = 1/4."}]}
+];
+const app=document.getElementById("app");
+let S,tm=null,P={name:"",cls:""},muted=false,ac=null,mus=null,curW=-1,mi=0;
+function fresh(){S={w:0,i:0,score:0,lives:3,ok:0,bad:0,unlocked:0,done:[false,false,false],locked:false}}
+fresh();
+function tone(f,d,t="sine",delay=0,vol=.12){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=muted?0.0001:vol;o.connect(g);g.connect(ac.destination);const s=ac.currentTime+delay;o.start(s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.stop(s+d)}catch(e){}}
+const sfx={ok:()=>{tone(660,.15);tone(880,.2,"sine",.12)},no:()=>tone(150,.35,"sawtooth"),win:()=>[523,659,784,1047,1319].forEach((f,k)=>tone(f,.3,"triangle",k*.15)),click:()=>tone(440,.08,"square"),step:()=>tone(80+Math.random()*40,.08,"triangle",0,.25),bird:()=>{tone(2000,.07,"sine",0,.06);tone(2500,.07,"sine",.1,.06)}};
+const MEL=[[523,587,659,784,659,587,523,392],[392,466,523,587,523,466,392,349],[440,523,659,587,523,440,392,330]];
+function music(w){if(mus&&curW===w)return;stopMusic();curW=w;mi=0;mus=setInterval(()=>{const m=MEL[w];tone(m[mi%8],.28,"triangle",0,.05);if(mi%2===0)tone(m[0]/2,.35,"sine",0,.05);if(mi%16===15)sfx.bird();mi++},300)}
+function stopMusic(){clearInterval(mus);mus=null;curW=-1}
+document.getElementById("mute").onclick=function(){muted=!muted;this.textContent=muted?"🔇":"🔊"};
+const TH=[{sky:"#bfe8ff",gr:"#4aa86a",it:["🌲","🌳","🍄","🌲","🦌","🌳"]},{sky:"#d6e4ff",gr:"#9aa5b8",it:["⛰️","🏔️","🦅","⛰️","❄️","🏔️"]},{sky:"#ffd9b0",gr:"#c4814a",it:["🌋","🌵","🪨","🌄","🌵","🌋"]}];
+function scene(k,big){const t=TH[k],r=t.it.map(x=>`<span>${x}</span>`).join("");return `<div class="scene ${big?"big":""}" id="sc" style="--sk:${t.sky};--gr:${t.gr}"><div class="cl"><div><span>☁️</span><span>☁️</span><span>☁️</span></div><div><span>☁️</span><span>☁️</span><span>☁️</span></div></div><div class="gr"></div><div class="hr">🧗</div></div>`}
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CH=["Limit Aljabar","Limit Tak Hingga","Limit Trigonometri"];
+const prog=()=>(S.done.filter(Boolean).length*5+(S.done[S.w]?0:S.i))/15*100;
+function hud(){return `<div class="card"><div class="hud"><span>🧑 ${esc(P.name)} (${esc(P.cls)})</span><span>⭐ ${S.score}</span><span>⚡ ${S.bad}</span></div><div class="bar"><i style="width:${prog()}%"></i></div></div>`}
+function show(h){app.innerHTML=h;document.querySelectorAll(".stp button").forEach(b=>b.onclick=()=>nav(+b.dataset.s));window.scrollTo({top:0,behavior:"smooth"})}
+function go(fn){clearInterval(tm);fn()}
+function title(){
+ stopMusic();
+ show(`<div class="card center">${scene(0,1)}<h1>Petualangan Menjelajahi Dunia Limit</h1><p>Isi identitasmu dulu, Penjelajah!</p>
+ <input class="inp" id="nm" maxlength="30" placeholder="Nama lengkap" autocomplete="name" value="${esc(P.name)}">
+ <input class="inp" id="kl" maxlength="12" placeholder="Kelas (contoh: XII IPA 1)" value="${esc(P.cls)}">
+ <div class="err" id="err"></div><button class="btn" id="go">▶ Mulai Petualangan</button><p>🔊 Nyalakan suaramu untuk pengalaman terbaik.</p></div>`);
+ const start=()=>{const n=document.getElementById("nm").value.trim(),k=document.getElementById("kl").value.trim();
+  if(!n||!k){document.getElementById("err").textContent="Nama dan kelas wajib diisi dulu ya.";sfx.no();return}
+  P={name:n,cls:k};sfx.click();fresh();story()};
+ document.getElementById("go").onclick=start;
+ app.querySelectorAll(".inp").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")start()})}
+function story(){
+ music(0);
+ show(`<div class="card center">${scene(0,1)}<h2>Selamat datang, ${esc(P.name)}!</h2><p>Penjelajah dari kelas ${esc(P.cls)}, Permata Matematika tersembunyi di balik tiga wilayah. Hanya yang menguasai limit yang bisa melewatinya. Siapkan langkahmu!</p><p><b>Alur belajar:</b> 1. Tujuan Pembelajaran → 2. Materi Ajar → 3. Latihan Soal (berjalan melewati soal) di tiap dunia, lalu 4. Refleksi Pembelajaran di akhir.</p><p>⚡ Awas: jawaban salah membuatmu tersambar petir dan harus mengulang dari awal dunia itu!</p><button class="btn" id="nx">🗺️ Buka Peta</button></div>`);
+ document.getElementById("nx").onclick=()=>{sfx.click();map()}}
+function map(){
+ music(S.unlocked);
+ const nodes=W.map((w,k)=>{const st=S.done[k]?"done":k===S.unlocked?"now":"lock";
+  return `<div class="node ${st}">${st==="now"?'<div class="me">🧗</div>':""}<span class="ic">${st==="lock"?"🔒":S.done[k]?"✅":w.ic}</span>${w.name}</div>`}).join("");
+ show(hud()+`<div class="card"><h2>🗺️ Peta Perjalanan</h2><div class="map">${nodes}</div>
+ <p class="center">Selesaikan semua soal di satu wilayah untuk membuka wilayah berikutnya.</p>
+ <div class="center"><button class="btn" id="enter">🚶 Jelajahi ${W[S.unlocked].name}</button></div></div>`);
+ document.getElementById("enter").onclick=()=>{sfx.click();travel()}}
+function travel(){
+ S.w=S.unlocked;S.i=0;let n=0;music(S.w);
+ show(hud()+`<div class="card center"><h2>🚶 Berjalan menuju ${W[S.w].name}...</h2>${scene(S.w,1)}<p>Dengarkan langkahmu, ${esc(P.name)}!</p></div>`);
+ clearInterval(tm);tm=setInterval(()=>{sfx.step();n++;if(n%5===0)sfx.bird();if(n>=11){clearInterval(tm);tujuan()}},300)}
+const stepper=n=>`<div class="stp">${["Tujuan Pembelajaran","Materi Ajar","Latihan Soal","Refleksi Pembelajaran"].map((t,k)=>`<button type="button" data-s="${k}" class="${k+1===n?"on":k+1<n?"dn":""}">${k+1}. ${t}</button>`).join("")}</div>`;
+function toast(t){let e=document.getElementById("toast");if(!e){e=document.createElement("div");e.id="toast";document.body.appendChild(e)}e.textContent=t;e.className="on";setTimeout(()=>e.className="",2400)}
+function nav(k){
+ if(k===3&&!S.done.every(Boolean))return toast("Selesaikan ketiga dunia dulu untuk membuka Refleksi.");
+ wt++;clearInterval(tm);sfx.click();
+ if(k===0)tujuan();else if(k===1)materi();else if(k===2)run();else refleksi()}
+function tujuan(){
+ const w=W[S.w];music(S.w);
+ show(hud()+`<div class="card">${stepper(1)}${scene(S.w)}<h2>${w.ic} ${w.title}</h2><h3>🎯 Tujuan Pembelajaran</h3><p>Setelah menyelesaikan dunia ini, kamu mampu:</p><ul>${w.obj.map(x=>`<li>${x}</li>`).join("")}</ul><div class="center"><button class="btn" id="nx">📖 Lanjut ke Materi Ajar</button></div></div>`);
+ document.getElementById("nx").onclick=()=>{sfx.click();materi()}}
+function materi(){
+ const w=W[S.w];
+ show(hud()+`<div class="card">${stepper(2)}<h2>${w.ic} Materi Ajar: ${CH[S.w]}</h2><p>${w.sum}</p><h3>📐 Rumus Penting</h3>${w.f.map(x=>`<div class="formula">${x}</div>`).join("")}
+ <div class="ex"><b>✏️ Contoh Soal</b><br>${w.ex}</div><p>⚡ Ingat: satu jawaban salah akan membuatmu tersambar petir dan mengulang dari awal.</p><div class="center"><button class="btn" id="st">🚶 Mulai Latihan Soal</button></div></div>`);
+ document.getElementById("st").onclick=()=>{sfx.click();run()}}
+const pos=k=>6+k*14;
+function run(){
+ const w=W[S.w],t=TH[S.w];S.i=0;S.locked=false;
+ const mk=w.qs.map((_,k)=>`<span class="mk" id="mk${k}" style="left:${pos(k)+9}%">❓</span>`).join("");
+ const r=t.it.map(x=>`<span>${x}</span>`).join(""),c="<div><span>☁️</span><span>☁️</span><span>☁️</span></div>";
+ show(`<div id="hud"></div><div class="card">${stepper(3)}<h3>${w.ic} ${w.name}: berjalan sampai garis finish!</h3><div class="trk" id="sc" style="--sk:${t.sky};--gr:${t.gr}"><div class="cl">${c}${c}</div><div class="strip"><div>${r}</div><div>${r}</div></div><div class="gr"></div><div class="flag">🏁</div><div class="hr" id="hr" style="left:${pos(0)}%">🧗</div></div><div id="qa"></div></div>`);
+ ask()}
+function upd(){document.getElementById("hud").innerHTML=hud()}
+function ask(){
+ const q=W[S.w].qs[S.i];S.locked=false;upd();
+ document.getElementById("qa").innerHTML=`<div class="hud"><span>Soal ${S.i+1} dari ${W[S.w].qs.length}</span></div><div class="q">${q.q}</div><div class="opts">${q.o.map((t,k)=>`<button class="opt" data-k="${k}"><b>${"ABCD"[k]}</b>${t}</button>`).join("")}</div><div id="fb"></div>`;
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k))}
+function answer(k){
+ if(S.locked)return;S.locked=true;
+ const q=W[S.w].qs[S.i],btns=[...document.querySelectorAll(".opt")],fb=document.getElementById("fb");
+ btns.forEach(b=>b.disabled=true);btns[q.a].classList.add("ok");
+ if(k===q.a){
+  S.score+=20;S.ok++;sfx.ok();S.i++;upd();
+  fb.innerHTML=`<div class="fb ok">🎉 <b>Benar! +20 poin.</b><br>${q.e}</div><p class="center"><button class="btn" id="nx">🚶 Lanjut Berjalan</button></p>`;
+  document.getElementById("nx").onclick=()=>{sfx.click();walk(pos(S.i),()=>S.i>=W[S.w].qs.length?finish():ask())};
+ }else{
+  S.bad++;btns[k].classList.add("no");upd();zap();
+  fb.innerHTML=`<div class="fb no">⚡ <b>Tersambar petir!</b> Jawaban yang benar adalah ${"ABCD"[q.a]}. ${q.o[q.a]}<br>${q.e}<br><b>Kamu harus mengulang dari awal.</b></div><p class="center"><button class="btn" id="nx">🔁 Ulangi dari Awal</button></p>`;
+  document.getElementById("nx").onclick=()=>{sfx.click();run()};
+ }
+ fb.scrollIntoView({behavior:"smooth",block:"nearest"})}
+function walk(to,cb){
+ const sc=document.getElementById("sc");
+ document.getElementById("qa").innerHTML='<p class="center">🚶 Berjalan...</p>';
+ const id=++wt;sc.classList.add("walking");document.getElementById("hr").style.left=to+"%";
+ clearInterval(tm);tm=setInterval(()=>sfx.step(),260);
+ setTimeout(()=>{if(id!==wt)return;clearInterval(tm);sc.classList.remove("walking");cb()},1500)}
+function zap(){
+ const sc=document.getElementById("sc"),hr=document.getElementById("hr"),fl=document.getElementById("flash");
+ sc.classList.add("storm");
+ sc.insertAdjacentHTML("beforeend",`<svg class="bolt" viewBox="0 0 40 120" style="left:calc(${hr.style.left} + 4px)"><polygon points="26,0 6,62 20,62 10,120 36,46 22,46 34,0" fill="#ffe14a" stroke="#fff" stroke-width="2"/></svg>`);
+ thunder();fl.classList.remove("on");void fl.offsetWidth;fl.classList.add("on");
+ setTimeout(()=>{if(!hr.isConnected)return;hr.textContent="😵";hr.classList.add("zap")},250)}
+function thunder(){
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=Math.floor(ac.sampleRate*1.2),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type="lowpass";f.frequency.value=700;g.gain.value=muted?.0001:.7;
+ s.buffer=b;s.connect(f);f.connect(g);g.connect(ac.destination);s.start()}catch(e){}
+ tone(1400,.15,"sawtooth",0,.15);tone(300,.3,"sawtooth",.05,.12)}
+function finish(){
+ const w=W[S.w];sfx.win();S.done[S.w]=true;S.i=0;upd();
+ document.getElementById("sc").classList.add("fin");
+ const last=S.w===2;
+ document.getElementById("qa").innerHTML=`<div class="fb ok center"><h2>🏁 FINISH!</h2><p>Hebat, ${esc(P.name)}! Semua soal ${w.name} terjawab benar.</p><button class="btn" id="nx">${last?"✍️ Lanjut ke Refleksi Pembelajaran":"▶ Lanjut ke Materi Selanjutnya"}</button></div>`;
+ document.getElementById("nx").onclick=()=>{sfx.click();if(last)return refleksi();S.unlocked=S.w+1;map()}}
+let R={r:[0,0,0]},wt=0;
+function refleksi(){
+ show(hud()+`<div class="card">${stepper(4)}<h2>✍️ Refleksi Pembelajaran</h2><p>Jawab dengan jujur ya, ${esc(P.name)}. Ini membantumu mengetahui apa yang perlu dipelajari lagi.</p>
+ ${CH.map((c,k)=>`<p><b>Seberapa paham kamu tentang ${c}?</b></p><div data-k="${k}">${["😕 Belum paham","🙂 Cukup paham","😀 Paham","🤩 Sangat paham"].map((t,v)=>`<button class="rb" data-v="${v+1}">${t}</button>`).join("")}</div>`).join("")}
+ <p><b>Konsep apa yang paling kamu pahami setelah petualangan ini?</b></p><textarea class="inp" id="ra" rows="2" maxlength="300"></textarea>
+ <p><b>Bagian mana yang masih sulit, dan apa rencana belajarmu?</b></p><textarea class="inp" id="rs" rows="2" maxlength="300"></textarea>
+ <div class="err" id="err"></div><div class="center"><button class="btn" id="fin">🏆 Lihat Hasil Akhir</button></div></div>`);
+ R={r:[0,0,0]};
+ document.querySelectorAll(".rb").forEach(b=>b.onclick=()=>{sfx.click();const p=b.parentNode;p.querySelectorAll(".rb").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");R.r[+p.dataset.k]=+b.dataset.v});
+ document.getElementById("fin").onclick=()=>{
+  if(R.r.includes(0)){document.getElementById("err").textContent="Pilih tingkat pemahamanmu untuk ketiga bab dulu ya.";sfx.no();return}
+  R.a=document.getElementById("ra").value.trim();R.s=document.getElementById("rs").value.trim();hasil()}}
+function hasil(){
+ stopMusic();sfx.win();
+ const tot=S.ok+S.bad,pct=Math.round(S.ok/tot*100),L=["","Belum paham","Cukup paham","Paham","Sangat paham"],mn=R.r.indexOf(Math.min(...R.r));
+ show(`<div class="card center"><div class="hero fly">🏆</div><h1>Selamat, ${esc(P.name)}!</h1><p>${esc(P.name)} dari kelas ${esc(P.cls)} telah menyelesaikan seluruh petualangan limit: Hutan Aljabar, Gunung Tak Hingga, dan Lembah Trigonometri.</p>
+ <div class="stats"><div><b>${S.score}</b>Total skor</div><div><b>${S.ok}</b>Jawaban benar</div><div><b>${S.bad}</b>Jawaban salah</div></div>
+ <h2>Persentase keberhasilan: ${pct}%</h2><div class="bar"><i style="width:${pct}%"></i></div>
+ <p>${pct>=80?"Luar biasa! Pemahaman limitmu sangat kuat.":pct>=60?"Bagus! Sedikit latihan lagi akan membuatmu mahir.":"Kamu berhasil sampai akhir. Ulangi untuk memperkuat pemahamanmu."}</p></div>
+ <div class="card"><h2>📝 Ringkasan Refleksimu</h2>${CH.map((c,k)=>`<p>${c}: <b>${L[R.r[k]]}</b></p>`).join("")}
+ ${R.a?`<p><b>Paling kupahami:</b> ${esc(R.a)}</p>`:""}${R.s?`<p><b>Masih sulit dan rencanaku:</b> ${esc(R.s)}</p>`:""}
+ <p>💡 Saran: ${R.r[mn]>=3?"Pemahamanmu sudah merata. Coba tantang dirimu dengan soal yang lebih sulit.":"perkuat lagi "+CH[mn]+" dengan membaca ulang rumusnya dan berlatih beberapa soal."}</p>
+ <div class="center"><button class="btn" id="re">🔁 Main Kembali</button></div></div>`);
+ document.getElementById("re").onclick=()=>{sfx.click();fresh();title()}}
+title();
+</script>
+</body>
+</html>
